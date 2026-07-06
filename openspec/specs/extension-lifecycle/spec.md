@@ -1,3 +1,17 @@
+### Requirement: Extension registers all commands unconditionally on activation
+The extension SHALL register all `contributes.commands` entries during `activate()` before attempting any daemon connection or other async work. Command availability SHALL NOT depend on daemon connectivity.
+
+#### Scenario: Daemon connection fails
+- **WHEN** the extension activates and daemon connection fails
+- **THEN** all commands (`openPanel`, `clearSession`, `restartDaemon`, `showMcpConfig`, `enableMonitoring`, `disableMonitoring`) SHALL be registered and available in the Command Palette
+
+#### Scenario: Daemon connection succeeds
+- **WHEN** the extension activates and daemon connection succeeds
+- **THEN** all commands SHALL be registered and available in the Command Palette
+- **THEN** daemon-dependent features SHALL initialize normally after command registration
+
+---
+
 ### Requirement: Extension registers the openPanel command
 The extension SHALL register a `mcpEavesdrop.openPanel` command that opens the AI Agent Monitor WebView panel.
 
@@ -245,7 +259,8 @@ On activation, the extension SHALL attempt to connect to `~/.mcpEavesdrop/ipc.so
 #### Scenario: Daemon fails to start within timeout
 - **WHEN** the socket is not connectable after 5 seconds
 - **THEN** the extension SHALL log an error and show a VS Code error message
-- **THEN** the `mcpEavesdrop.openPanel` command SHALL be disabled
+- **THEN** all registered commands SHALL remain available in the Command Palette
+- **THEN** daemon-dependent features (panel state, SSE subscription, heartbeat) SHALL be skipped
 
 ---
 

@@ -54,20 +54,21 @@
     "vscode:prepublish": "node build.mjs",
     "vscode:uninstall": "node ./dist/lifecycle.js",
     "package": "vsce package",
+    "package-upgrade":"npx npm-check-updates -u",
     "sync-skills": "node scripts/sync-skills.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.10.2",
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "ws": "^8.21.0"
   },
   "devDependencies": {
-    "@types/node": "^20.19.41",
+    "@types/node": "^26.1.0",
     "@types/vscode": "^1.85.0",
-    "@types/ws": "^8.5.13",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "esbuild": "^0.20.0",
-    "eslint": "^8.56.0",
-    "typescript": "^5.3.0"
+    "@types/ws": "^8.18.1",
+    "@typescript-eslint/eslint-plugin": "^8.62.1",
+    "@typescript-eslint/parser": "^8.62.1",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.6.0",
+    "typescript": "^6.0.3"
   }
 }
