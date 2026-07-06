@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Commands (`disableMonitoring`, `enableMonitoring`, etc.) now register unconditionally on activation, before daemon connection. Previously, a daemon failure caused an early return that left all commands unregistered — making the "Disable MCP Monitoring" escape hatch unreachable precisely when needed.
+
 ## [0.1.2] - 2026-06-10
 
 ### Changed

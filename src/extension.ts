@@ -421,9 +421,48 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   extensionContext = context;
 
+  // ---------------------------------------------------------------------------
+  // Register all commands unconditionally (before daemon connection).
+  // Commands must be available even when the daemon is down — especially
+  // disableMonitoring, which is the escape hatch for restoring mcp.json.
+  // ---------------------------------------------------------------------------
+
+  const openPanelCmd = vscode.commands.registerCommand('mcpEavesdrop.openPanel', () => {
+    context.globalState.update('panelWasOpen', true);
+    AgentPanel.createOrShow(context.extensionUri);
+  });
+
+  AgentPanel.onDidDispose = () => { void context.globalState.update('panelWasOpen', false); };
+
+  const clearSessionCmd = vscode.commands.registerCommand('mcpEavesdrop.clearSession', async () => {
+    try {
+      await postDaemon(DAEMON_SOCKET_PATH, '/internal/clear', {});
+    } catch (err) {
+      mcpEavesdropLog(`clearSession failed: ${err}`);
+    }
+  });
+
+  const restartDaemonCmd = vscode.commands.registerCommand('mcpEavesdrop.restartDaemon', async () => {
+    await restartDaemonFromCommand();
+  });
+
+  const showConfigCmd = vscode.commands.registerCommand('mcpEavesdrop.showMcpConfig', () => {
+    if (outputChannel) showProxyConfigSnippet(outputChannel);
+  });
+
+  context.subscriptions.push(openPanelCmd, clearSessionCmd, restartDaemonCmd, showConfigCmd);
+
+  registerMonitoringCommands(context, {
+    ide: ideConfig.ide,
+  });
+
+  // ---------------------------------------------------------------------------
+  // Daemon connection — commands above remain available even if this fails.
+  // ---------------------------------------------------------------------------
+
   const connected = await connectToDaemon(context);
   if (!connected) {
-    vscode.window.showErrorMessage('MCP Eavesdrop: Failed to start monitoring daemon. Try reloading the window.');
+    vscode.window.showErrorMessage('MCP Eavesdrop: Failed to start monitoring daemon. Try "MCP Eavesdrop: Restart Daemon" or reload the window.');
     return;
   }
 
@@ -473,46 +512,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const configPath = resolveUserMcpConfigPath(ideConfig.ide);
 
-  // Always re-deploy wrapper on activation in case the bundled version changed.
   deployWrapper(context);
 
   const staleWrappers = checkForStaleWrappers(configPath, ideConfig.rootKey);
   if (staleWrappers.length > 0) {
     void vscode.window.showWarningMessage('MCP Eavesdrop monitoring needs to be re-enabled. Run "MCP Eavesdrop: Enable MCP Monitoring".');
   }
-
-  const openPanelCmd = vscode.commands.registerCommand('mcpEavesdrop.openPanel', () => {
-    context.globalState.update('panelWasOpen', true);
-    AgentPanel.createOrShow(context.extensionUri);
-  });
-
-  AgentPanel.onDidDispose = () => { void context.globalState.update('panelWasOpen', false); };
-
-  // ---------------------------------------------------------------------------
-  // Fetch connections and push to panel
-  // ---------------------------------------------------------------------------
-
-  const clearSessionCmd = vscode.commands.registerCommand('mcpEavesdrop.clearSession', async () => {
-    try {
-      await postDaemon(DAEMON_SOCKET_PATH, '/internal/clear', {});
-    } catch (err) {
-      mcpEavesdropLog(`clearSession failed: ${err}`);
-    }
-  });
-
-  const restartDaemonCmd = vscode.commands.registerCommand('mcpEavesdrop.restartDaemon', async () => {
-    await restartDaemonFromCommand();
-  });
-
-  const showConfigCmd = vscode.commands.registerCommand('mcpEavesdrop.showMcpConfig', () => {
-    if (outputChannel) showProxyConfigSnippet(outputChannel);
-  });
-
-  context.subscriptions.push(openPanelCmd, clearSessionCmd, restartDaemonCmd, showConfigCmd);
-
-  registerMonitoringCommands(context, {
-    ide: ideConfig.ide,
-  });
 
   if (context.globalState.get('panelWasOpen')) {
     AgentPanel.createOrShow(context.extensionUri);

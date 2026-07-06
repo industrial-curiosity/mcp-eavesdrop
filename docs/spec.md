@@ -39,10 +39,10 @@ mcpEavesdrop-extension/
 
 **Responsibilities:**
 
-- Register the `mcpEavesdrop.openPanel` command
-- On activation, spawn the proxy server as a managed child process
-- Pass the proxy's port/address to the WebView panel
-- On deactivation, kill the proxy process cleanly
+- Register all commands unconditionally (before daemon connection)
+- On activation, connect to the shared IPC daemon (spawn if absent)
+- Pass daemon connection state to the WebView panel
+- On deactivation, deregister from daemon and shut it down if last connection
 
 **Activation events:**
 
@@ -52,11 +52,16 @@ mcpEavesdrop-extension/
 
 **Commands registered:**
 
+All commands are registered at the start of `activate()`, before any daemon connection attempt. This ensures commands like "Disable MCP Monitoring" remain available even when the daemon is down.
+
 | Command | Title |
 | --- | --- |
-| `mcpEavesdrop.openPanel` | AI Agent Monitor: Open Panel |
-| `mcpEavesdrop.clearSession` | AI Agent Monitor: Clear Session |
-| `mcpEavesdrop.restartDaemon` | AI Agent Monitor: Restart Daemon |
+| `mcpEavesdrop.openPanel` | MCP Eavesdrop: Open Agent Monitor Panel |
+| `mcpEavesdrop.clearSession` | MCP Eavesdrop: Clear Session |
+| `mcpEavesdrop.restartDaemon` | MCP Eavesdrop: Restart Daemon |
+| `mcpEavesdrop.showMcpConfig` | MCP Eavesdrop: Show Proxy MCP Config |
+| `mcpEavesdrop.enableMonitoring` | MCP Eavesdrop: Enable MCP Monitoring |
+| `mcpEavesdrop.disableMonitoring` | MCP Eavesdrop: Disable MCP Monitoring |
 
 ---
 
