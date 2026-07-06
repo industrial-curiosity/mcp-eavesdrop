@@ -2,7 +2,7 @@
   "name": "mcp-eavesdrop",
   "displayName": "MCP Eavesdrop - Agent MCP Call Monitor",
   "description": "Monitor MCP tool calls from AI agents in real time",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "MIT",
   "publisher": "industrial-curiosity",
   "icon": "assets/mcp-eavesdrop-logo.png",
